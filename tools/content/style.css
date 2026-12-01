@@ -77,3 +77,5 @@ code{background:var(--tint);border-radius:4px;padding:1px 5px;font-size:.92em}pr
 #updbar-apk{bottom:auto;top:64px}#updbar.ok{border-color:var(--good)}#updbar a,#updbar-apk a{font-weight:700}
 #updbar button,#updbar-apk button{font:inherit;font-size:14px;border-radius:8px;padding:6px 12px;cursor:pointer}#updbar .go{background:var(--good);color:#fff;border:none}#updbar .x,#updbar-apk .x{background:none;border:none;color:var(--quiet);padding:4px 6px}
 @media print{#updbar,#updbar-apk{display:none}}
+.figure .figsvg{overflow-x:auto}.figure .wsvg{min-width:560px}
+blockquote{margin:12px 0;padding:10px 16px;border-left:4px solid var(--accent);background:var(--tint);border-radius:0 8px 8px 0}

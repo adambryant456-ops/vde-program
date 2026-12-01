@@ -27,7 +27,7 @@ def sections(name):
 
 pages = {n: sections(n) for n in ["home", "grad", "s1", "labs", "g101", "g102", "g103", "g104", "g105"]}
 widgets_used = set(w for v in pages.values() for s in v for w in re.findall(r"data-w=\"(\w+)\"", s["html"]))
-wjs = (src / "widgets.js").read_text() + "\n" + (src / "sims.js").read_text()
+wjs = (src / "widgets.js").read_text() + "\n" + (src / "sims.js").read_text() + "\n" + (src / "labfigs.js").read_text()
 missing = [w for w in widgets_used if f"W.{w} =" not in wjs]
 if missing: sys.exit(f"missing widgets: {missing}")
 

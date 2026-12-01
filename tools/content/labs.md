@@ -4,6 +4,8 @@ You will use LabVIEW 2021, AutoCAD 2027, Inventor 2025 and Designcenter Student 
 
 **The rule for every lab:** do the calculation by hand first, then make the software agree with you. Software that disagrees with a careful hand calculation means one of you is wrong, and finding out which is the real lesson.
 
+[[w:fig_workflow]]
+
 ### What each tool does in industry
 
 | Tool | What engineers use it for | Where it shows up on a race team or OEM | In this program |
@@ -25,6 +27,22 @@ Each Semester 1 course counts software labs as **10% of the course grade**. Each
 | Hand-calculation check | 20 | A logbook page showing the hand calculation the software agrees with |
 | Clean and documented | 20 | Named layers, labeled controls, comments, a proper file name |
 | Short write-up | 20 | Half a page: what you built, what it showed, one thing that surprised you |
+
+### Example: a write-up that earns full marks
+
+> I built a two-tab VI that converts speed and force units and splits a tire side force into x and y parts. At 60 mph it shows 88.00 ft/s, 26.82 m/s and 96.56 km/h, which matches my logbook to two decimals. For 800 lb at 10° it gave Fx = −138.9 lb and Fy = 787.8 lb, and the check magnitude came back to exactly 800.0 lb, so the two parts are consistent. What surprised me: my first run showed Fx = +435.2 lb and Fy = −671.3 lb. LabVIEW's sin and cos work in radians, so 10 was read as 10 radians, not 10°. Adding the conversion line fixed it.
+
+It says what was built, gives the numbers and the check, and turns a mistake into the lesson. That last part is what the "surprised you" sentence is for.
+
+### When your answer and the software disagree
+
+| Symptom | Usual cause | Fix |
+| --- | --- | --- |
+| Off by about 1.47, 0.447 or 1.61 | Mixed mph, ft/s, m/s or km/h | Write the unit next to every number; convert once, at the input |
+| Trig answers are nonsense (wrong sign, too big) | Degrees fed into a function that expects radians | Multiply by π/180 first |
+| Off by 1,000 or 25.4 | psi vs ksi, or in vs mm | Check the units setting of the file or study |
+| Right size, wrong sign | Axis direction (SAE x forward, y right, z down) | Draw the axes in your logbook before you start |
+| Small difference, under 2% | Rounding in the hand calculation | Fine. Note it in the write-up |
 
 ### Before Lab SW-1
 
@@ -101,7 +119,16 @@ Each course's software grade is the average of its labs: VDE 101 (SW-2, SW-8), V
 9. **Save As → AutoCAD Drawing Template (*.dwt)** with the name **VDE_ANSI_B.dwt**.
 10. **Test it:** start a new drawing from your template, double-click the title block, fill in the attributes, and **Plot** to PDF.
 
+[[w:fig_sw1]]
+
 **Self-check:** all seven layers are listed and CONSTRUCTION shows the no-plot icon; in **Plot Preview** the border sits inside the printable area; changing the TITLE attribute changes only the title.
+
+### Worked example: will a car drawing fit this sheet?
+
+1. **Drawing area.** 17 × 11 in paper, border 0.5 in inside the edge: 16 × 10 in inside the border.
+2. **Room left of the title block.** The block is 6.5 in wide, so from the left border to the block is 16 − 6.5 = **9.5 in**.
+3. **Car at 1:20.** A car 176 in long (36 + 100 + 40 in, the SW-2 sample) draws 176 / 20 = **8.8 in** long. 8.8 < 9.5, so the side view fits beside the title block with 0.7 in to spare.
+4. **Why the dimension style is annotative.** Text 0.125 in tall on paper must be 0.125 × 20 = 2.5 in tall in model space at 1:20. Annotative styles do that scaling for you, so the same drawing plots correctly at 1:10 or 1:20.
 
 **Hand in:** `VDE_ANSI_B.dwt` and one PDF sheet with your filled-in title block.
 
@@ -127,7 +154,28 @@ Each course's software grade is the average of its labs: VDE 101 (SW-2, SW-8), V
 8. **Layout.** Make one viewport per view, set each to scale **1:20**, and lock them.
 9. Fill in the title block and **Plot** to PDF.
 
+[[w:fig_sw2]]
+
 **Self-check:** `DIST` between the axle centers reads exactly 100.000; the rake for the sample data is 0.75 in, an angle of tan⁻¹(0.75/100) = 0.43°; turning off DIMENSIONS leaves a clean drawing.
+
+### Worked example: what the layout tells you before anything is built
+
+**1. Weight split from the CG position.** The CG is 45 in behind the front axle on a 100 in wheelbase, so it is 55 in ahead of the rear axle. The front axle carries the share of weight equal to the CG's distance from the *other* axle:
+
+<div class="formula">front % = b / L = 55 / 100 = 55%</div>
+
+That is the same 55% front the SW-4 scale readings give. The layout and the scales agree, which is the point of a package drawing.
+
+**2. What lowering the car buys.** Load moved to the outside tires at 1 g of cornering, for a 3000 lb car on a 60 in track:
+
+| CG height | ΔW = W · a<sub>y</sub> · h / t |
+| --- | --- |
+| 18 in | 3000 × 1 × 18 / 60 = **900 lb** |
+| 17 in | 3000 × 1 × 17 / 60 = **850 lb** |
+
+Lowering the CG 1 in takes 50 lb of load transfer away, and because tires lose grip when load is piled onto them unevenly (VDE 101 Unit 4), the car can corner a little faster.
+
+**3. Rake.** Rear 4.75 in, front 4.00 in: rake 0.75 in over 100 in is 0.43° nose-down.
 
 **Hand in:** the DWG and a PDF.
 
@@ -159,6 +207,8 @@ M = sqrt(Fx**2 + Fy**2);</pre>
 8. Surround everything with a **While Loop**; right-click its stop terminal → **Create Control**. Add **Wait (ms)** = 100 inside the loop.
 9. **Run** it and change the inputs.
 
+[[w:fig_sw3]]
+
 **Expected results**
 
 | Input | Expected output |
@@ -166,6 +216,25 @@ M = sqrt(Fx**2 + Fy**2);</pre>
 | 60 mph | 88.00 ft/s, 26.82 m/s, 96.56 km/h |
 | 1000 lb | 4448.2 N |
 | F = 800 lb, steer 10° | Fx = -138.9 lb, Fy = 787.8 lb, check 800.0 lb |
+
+### Worked example: the hand calculations for the logbook
+
+**Units**
+
+| Conversion | Work | Result |
+| --- | --- | --- |
+| 60 mph to ft/s | 60 × 1.46667 | 88.00 ft/s |
+| 60 mph to m/s | 60 × 0.44704 | 26.82 m/s |
+| 60 mph to km/h | 60 × 1.609344 | 96.56 km/h |
+| 1000 lb to N | 1000 × 4.44822 | 4448.2 N |
+
+**Vector, F = 800 lb at 10°**
+
+1. Radians: 10 × π / 180 = 0.17453 rad.
+2. sin 10° = 0.17365, cos 10° = 0.98481.
+3. Fx = −800 × 0.17365 = **−138.9 lb** (negative: it pushes rearward).
+4. Fy = 800 × 0.98481 = **787.8 lb**.
+5. Check: √(138.9² + 787.8²) = √(19,293 + 620,629) = √639,922 = **800.0 lb**. The parts rebuild the original force, so neither one is wrong.
 
 **Hand in:** the VI, a screenshot of each tab with the test values, and your hand calculation of the vector case.
 
@@ -199,6 +268,8 @@ move = (RF + LR) - tg / 100 * T;</pre>
 7. Put everything in a **While Loop** with a Stop button and a 100 ms **Wait**.
 8. Test with the values below; press Log reading three times and open the CSV.
 
+[[w:fig_sw4]]
+
 **Expected results** with LF 820, RF 830, LR 690, RR 660, track 60, wheelbase 100, target 50:
 
 | Indicator | Expected |
@@ -209,6 +280,29 @@ move = (RF + LR) - tg / 100 * T;</pre>
 | Lateral CG | -0.20 in (left of center) |
 | Weight to move | 20 lb, "Lower the RF or LR perch" |
 | On target | Off |
+
+### Worked example: every indicator by hand, then one adjustment
+
+**Sample readings:** LF 820, RF 830, LR 690, RR 660 lb; track 60 in; wheelbase 100 in.
+
+1. Total: 820 + 830 + 690 + 660 = **3000 lb**.
+2. Front %: (820 + 830) / 3000 = 1650 / 3000 = **55.00%**.
+3. Left %: (820 + 690) / 3000 = 1510 / 3000 = **50.33%**.
+4. Cross %: (RF + LR) / total = (830 + 690) / 3000 = 1520 / 3000 = **50.67%**.
+5. CG behind front axle: 100 × (690 + 660) / 3000 = **45.00 in**.
+6. Lateral CG: [(830 + 660) − (820 + 690)] / 3000 × 60 / 2 = (−20 / 3000) × 30 = **−0.20 in**, slightly left.
+7. Weight to move: 1520 − 0.50 × 3000 = **20 lb** too much on the RF–LR diagonal.
+
+**After lowering the RF perch** the scales read LF 830, RF 820, LR 680, RR 670:
+
+| Result | Before | After |
+| --- | --- | --- |
+| Total | 3000 | 3000 |
+| Front % | 55.00 | 55.00 |
+| Left % | 50.33 | 50.33 |
+| Cross % | 50.67 | **50.00**, LED on |
+
+Notice what did *not* change. Jacking one corner can't add weight or move the CG; it only shifts load between the two diagonals. Each corner changed by 10 lb, and the diagonals changed by 20 lb, exactly the amount the VI asked for.
 
 **Hand in:** the VI, the CSV with three logged readings, and a screenshot.
 
@@ -242,6 +336,8 @@ move = (RF + LR) - tg / 100 * T;</pre>
 
 **Expected results:** about 8,900 psi along the middle of the tube, maximum displacement about 0.0045 in, minimum safety factor about 7. Stress may read higher right at the fixed face, because a perfectly rigid support is not realistic; engineers ignore values right at the constraint.
 
+[[w:fig_sw5]]
+
 **The failure mode the software missed: buckling.** Euler's formula for a rod pinned at both ends:
 
 <div class="formula">P<sub>cr</sub> = π² E I / L²</div>
@@ -249,6 +345,20 @@ move = (RF + LR) - tg / 100 * T;</pre>
 1. I = π/64 × (0.625⁴ - 0.509⁴) = 0.00420 in⁴.
 2. P<sub>cr</sub> = π² × 29,700,000 × 0.00420 / 15² = **5,470 lb**.
 3. Buckling safety factor = 5,470 / 924 = **5.9**, lower than the yield factor of 7.1. **Buckling decides this part, not strength.**
+
+### Worked example: the thinner-wall version, start to finish
+
+Same tube, wall changed from 0.058 to 0.035 in.
+
+1. ID = 0.625 − 2 × 0.035 = 0.555 in.
+2. A = π/4 × (0.625² − 0.555²) = π/4 × (0.39063 − 0.30803) = **0.06487 in²**.
+3. σ = 924 / 0.06487 = **14,240 psi**. Yield factor = 63,100 / 14,240 = **4.4**.
+4. I = π/64 × (0.625⁴ − 0.555⁴) = π/64 × (0.15259 − 0.09488) = **0.002833 in⁴**.
+5. P<sub>cr</sub> = π² × 29,700,000 × 0.002833 / 15² = **3,690 lb**. Buckling factor = 3,690 / 924 = **4.0**.
+
+Weight saved: about 0.44 × (0.06487 / 0.1033) = 0.28 lb, so 0.16 lb lighter. Buckling still decides the part, and its factor dropped from 5.9 to 4.0. Whether 0.16 lb is worth that is the kind of trade-off engineers make every day.
+
+**Comparing with the FEA.** If Inventor reports, say, 8,925 psi in the middle of the tube, the difference from the hand value is (8,940 − 8,925) / 8,940 = **0.17%**. Anything under about 2% on a simple part like this counts as agreement.
 
 **Hand in:** the part file, screenshots of the three results, and your logbook page with both hand calculations and a comparison paragraph.
 
@@ -286,6 +396,8 @@ move = (RF + LR) - tg / 100 * T;</pre>
 5. Assembly **iProperties → Physical → Update**: read total mass and Center of Gravity.
 6. Move the battery to **x = 110, y = 14, z = 16** (the trunk) and update again.
 
+[[w:fig_sw6]]
+
 **Expected results**
 
 | Result | Original | Battery in trunk |
@@ -298,6 +410,28 @@ move = (RF + LR) - tg / 100 * T;</pre>
 | Left % (60 in track) | 51.33% | 51.33% |
 
 **Check:** the CG moved 2.15 in; the VDE 103 shortcut gives Δx = w d / W = 45 × 124 / 2600 = 2.15 in.
+
+### Worked example: the hand spreadsheet
+
+| Part | W | x | W·x | y | W·y | z | W·z |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Chassis and body | 1100 | 48 | 52,800 | 0 | 0 | 17 | 18,700 |
+| Engine | 420 | −8 | −3,360 | 0 | 0 | 19 | 7,980 |
+| Transmission | 110 | 22 | 2,420 | 0 | 0 | 15 | 1,650 |
+| Rear axle and diff | 160 | 100 | 16,000 | 0 | 0 | 12 | 1,920 |
+| Fuel | 95 | 92 | 8,740 | 0 | 0 | 14 | 1,330 |
+| Battery | 45 | −14 | −630 | 14 | 630 | 20 | 900 |
+| Seats and interior | 120 | 62 | 7,440 | 0 | 0 | 16 | 1,920 |
+| Driver | 180 | 64 | 11,520 | −15 | −2,700 | 20 | 3,600 |
+| Front unsprung | 190 | 0 | 0 | 0 | 0 | 12 | 2,280 |
+| Rear unsprung | 180 | 100 | 18,000 | 0 | 0 | 12 | 2,160 |
+| **Total** | **2600** | | **112,930** | | **−2,070** | | **42,440** |
+
+- x̄ = 112,930 / 2600 = **43.43 in** behind the front axle → front % = (100 − 43.43) / 100 = **56.57%**.
+- ȳ = −2,070 / 2600 = **−0.80 in** (left, since +y is right) → left % = 50 + 0.80 / 60 × 100 = **51.33%**.
+- z̄ = 42,440 / 2600 = **16.32 in** high.
+
+**Battery to the trunk** (x −14 → 110, z 20 → 16): Δx = 45 × 124 / 2600 = **+2.15 in**, Δz = 45 × (−4) / 2600 = **−0.07 in**. New CG 45.58 in back and 16.25 in high, front 54.42%.
 
 **Hand in:** the assembly, your spreadsheet, screenshots of both results, and half a page on where else you could move weight to reach 52% front.
 
@@ -313,6 +447,8 @@ move = (RF + LR) - tg / 100 * T;</pre>
 
 [[w:csv_braking]]
 
+[[w:fig_sw7]]
+
 **Steps**
 
 1. Save a new VI as `SW07_SpeedTrace.vi`.
@@ -324,6 +460,8 @@ move = (RF + LR) - tg / 100 * T;</pre>
 7. Front panel: an **XY Graph** of speed vs time (**Bundle** the x and y arrays), an array indicator **Accel (g)**, indicators **Total distance (ft)** and **Average decel (g)**.
 8. Save time, speed and acceleration with **Write Delimited Spreadsheet.vi** to `braking_results.csv`.
 
+[[w:fig_sw7b]]
+
 **Expected results**
 
 | Output | Expected |
@@ -331,6 +469,25 @@ move = (RF + LR) - tg / 100 * T;</pre>
 | Accel (g), six values | -1.28, -1.09, -1.00, -1.00, -1.00, -1.00 |
 | Average decel | -1.06 g |
 | Total distance | 367.4 ft (367.5 if you round each strip to 0.1 ft before adding, as the study guide does) |
+
+### Worked example: the first row by hand, then the whole table
+
+**First interval (0.0 to 0.5 s).** 120 mph × 1.46667 = 176.00 ft/s; 106 mph × 1.46667 = 155.47 ft/s.
+
+1. a = (155.47 − 176.00) / 0.5 = −41.07 ft/s² → −41.07 / 32.174 = **−1.28 g**.
+2. Strip = (176.00 + 155.47) / 2 × 0.5 = **82.87 ft**.
+
+| Interval (s) | Speeds (ft/s) | Accel (g) | Strip (ft) |
+| --- | --- | --- | --- |
+| 0.0–0.5 | 176.00 → 155.47 | −1.28 | 82.87 |
+| 0.5–1.0 | 155.47 → 137.87 | −1.09 | 73.33 |
+| 1.0–1.5 | 137.87 → 121.73 | −1.00 | 64.90 |
+| 1.5–2.0 | 121.73 → 105.60 | −1.00 | 56.83 |
+| 2.0–2.5 | 105.60 → 89.47 | −1.00 | 48.77 |
+| 2.5–3.0 | 89.47 → 73.33 | −1.00 | 40.70 |
+| **Total** | | **average −1.06** | **367.4** |
+
+Your VI must match this table. If only the first row is off, check that you deleted the header row; if every row is off by the same factor, check the 1.46667.
 
 **Hand in:** the VI, the results CSV, a graph screenshot, and two sentences on why the first acceleration value is the largest (hint: VDE 101 Unit 6).
 
@@ -362,7 +519,9 @@ move = (RF + LR) - tg / 100 * T;</pre>
 9. Create and **Generate** operations in order: **face mill** the top to 0.25 in thick, **drill** the two holes, **profile mill** around the outside.
 10. **Verify** (3D dynamic) and look for gouges and uncut stock.
 
-**Self-check:** a 0.375 in end mill can cut the R0.25 corners only because its radius (0.1875 in) is smaller than the corner radius. Try a 0.75 in end mill on the profile and see what happens.
+**Self-check:** the four corners of this bracket are *outside* corners, so the profile pass can round them with any cutter size. *Inside* corners are different: a round cutter can't cut an inside corner tighter than its own radius. The lightening pocket in "Going further" has R0.1875 corners, so its cutter can be at most Ø0.375 in. Try it with a Ø0.75 in end mill and look at the uncut stock left in the corners.
+
+[[w:fig_sw8]]
 
 **Hand in:** the part file, a PDF of the drawing, toolpath screenshots, and half a page on why the operations are in this order.
 
@@ -383,7 +542,20 @@ move = (RF + LR) - tg / 100 * T;</pre>
 5. **Cover sheet (AutoCAD):** from your SW-1 template, a drawing list table: number, title, revision, date. Number the sheets VDE-001, VDE-002, VDE-003.
 6. Combine the PDFs in order as an appendix to your final report.
 
+[[w:fig_sw9]]
+
 **Self-check:** every sheet has a filled title block, each drawing number matches the list, and every dimension a machinist needs is shown once and only once.
+
+### Worked example: the drawing list on the cover sheet
+
+| Drawing no. | Title | Rev | Date | Made in |
+| --- | --- | --- | --- | --- |
+| VDE-000 | Cover sheet and drawing list | A | 12/08 | AutoCAD |
+| VDE-001 | Pushrod, front left | A | 12/08 | Inventor |
+| VDE-002 | Package layout, project car | B | 12/08 | AutoCAD |
+| VDE-003 | Shock-mount bracket | A | 12/08 | Designcenter |
+
+The package layout is at **Rev B** because SW-2 used sample data and SW-9 updates it with the real Lab 3 and Lab 5 numbers. Any time a released drawing changes, its revision letter goes up and the change is described in the revision table.
 
 **Hand in:** the combined PDF package.
 
