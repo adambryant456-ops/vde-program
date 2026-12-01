@@ -19,6 +19,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Restore the permanent signing key
+        env:
+          VDE_SIGNING: ${{ secrets.VDE_SIGNING }}
+        run: |
+          if [ -z "$VDE_SIGNING" ]; then
+            echo "::error::The VDE_SIGNING secret is missing. Add it under Settings > Secrets and variables > Actions, then re-run. Without it the APK would not install over the app already on your phone."
+            exit 1
+          fi
+          printf '%s\n' "$VDE_SIGNING" | tr -d '\r' | head -n 1 > /tmp/pw
+          printf '%s\n' "$VDE_SIGNING" | tr -d '\r' | tail -n +2 | tr -d ' \n' | base64 -d > app/vde-signing.jks
+          echo "::add-mask::$(cat /tmp/pw)"
+          echo "VDE_KEY_PASSWORD=$(cat /tmp/pw)" >> "$GITHUB_ENV"
+          rm /tmp/pw
       - name: Build the app
         run: gradle assembleDebug
       - uses: actions/upload-artifact@v4

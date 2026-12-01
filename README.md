@@ -46,6 +46,12 @@ Updates only work while this repository is **public**, because the app downloads
 
 To publish new material: rebuild with `build.py`, copy the output to `app/src/main/assets/index.html` and the `web/` folder, and push. To ship a new APK, also raise `versionCode` in `app/build.gradle.kts` and `APK` in `build.py`.
 
+## "App not installed"
+
+Android only installs an update if it is signed with the same key as the app already on the phone. Every build here is signed with one permanent key, stored as the private repository secret **VDE_SIGNING** (never in the code). If that secret is missing, the build stops with an error instead of making an APK that won't install.
+
+Builds made before this change used a random key each time. If one of those is on your phone, uninstall it once, then install the new APK. After that, updates install over each other.
+
 ## Why the phone warns you
 
 Apps installed outside the Play Store are signed with a developer "debug" key, so Android shows an "unknown app" prompt. That is normal for an app you built yourself.

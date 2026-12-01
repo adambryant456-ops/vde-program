@@ -14,9 +14,29 @@ android {
         versionName = "1.2"
     }
 
+    // Every build is signed with one permanent key, so new versions install over
+    // old ones. The key is NOT in this repo: the GitHub workflow restores it from
+    // the private VDE_SIGNING secret. Without it, the build uses a throwaway key.
+    val keyFile = file("vde-signing.jks")
+    val keyPass = System.getenv("VDE_KEY_PASSWORD")
+    signingConfigs {
+        if (keyFile.exists() && keyPass != null) {
+            create("vde") {
+                storeFile = keyFile
+                storePassword = keyPass
+                keyAlias = "vde"
+                keyPassword = keyPass
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfigs.findByName("vde")?.let { signingConfig = it }
+        }
         release {
             isMinifyEnabled = false
+            signingConfigs.findByName("vde")?.let { signingConfig = it }
         }
     }
 
