@@ -35,9 +35,16 @@ This folder is a complete Android Studio project. It builds an app that holds th
 3. Open the repository's **Actions** tab. The "Build APK" job runs on its own.
 4. When it shows a green check, open the run and download **VDE-Program-apk**. Unzip it to get `app-debug.apk`, then follow "Put it on your phone".
 
-## Updating the content later
+## Automatic updates
 
-The whole program lives in `app/src/main/assets/index.html`. Replace that file with a newer version and build again. To install the new build over the old one, raise `versionCode` in `app/build.gradle.kts` by 1 first.
+From app version 1.2, the program updates itself. Each time it opens while online it reads `web/version.json` from this repository:
+
+- **New course material** (`web/bundle.json`) downloads in the background. A green bar says **Update downloaded**; tap **Reload now**. No reinstall needed. This works the same in the desktop file `VDE_Program.html`.
+- **New app version** (when the `apk` number in `version.json` is higher than the installed one): a bar offers **Download the app**, which gets the latest release APK. Install it over the old one; progress is kept.
+
+Updates only work while this repository is **public**, because the app downloads without signing in. Offline, the program keeps working with the newest material it already has. **Progress → Check for updates now** checks on demand.
+
+To publish new material: rebuild with `build.py`, copy the output to `app/src/main/assets/index.html` and the `web/` folder, and push. To ship a new APK, also raise `versionCode` in `app/build.gradle.kts` and `APK` in `build.py`.
 
 ## Why the phone warns you
 

@@ -27,6 +27,15 @@ public class MainActivity extends Activity {
     private WebView web;
     private FrameLayout root;
 
+    private long appVersionCode() {
+        try {
+            android.content.pm.PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
+        } catch (Exception e) {
+            return 1;
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -59,7 +68,9 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);          // saves progress and quiz scores
         s.setBuiltInZoomControls(true);        // pinch to zoom on diagrams
         s.setDisplayZoomControls(false);
-        s.setUserAgentString(s.getUserAgentString() + " VDEApp");
+        // "VDEApp/<versionCode>" lets the page know which app version is installed,
+        // so it can offer a newer APK when one is published.
+        s.setUserAgentString(s.getUserAgentString() + " VDEApp/" + appVersionCode());
 
         web.setWebChromeClient(new WebChromeClient()); // shows the "reset progress?" confirm box
         web.setWebViewClient(new WebViewClient() {

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No permissions: the app works fully offline and reads nothing from your phone. -->
+    <!-- Internet is used only to check GitHub for new course material and new app versions.
+         Everything else works offline, and the app reads nothing from your phone. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
