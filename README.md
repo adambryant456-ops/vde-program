@@ -35,6 +35,15 @@ This folder is a complete Android Studio project. It builds an app that holds th
 3. Open the repository's **Actions** tab. The "Build APK" job runs on its own.
 4. When it shows a green check, open the run and download **VDE-Program-apk**. Unzip it to get `app-debug.apk`, then follow "Put it on your phone".
 
+## Windows program (VDE-Program.exe)
+
+`desktop/` holds a small Windows program that shows the same pages in its own window (Microsoft Edge WebView2, built into Windows 10 and 11). GitHub builds it on every push next to the APK, and both appear on the Releases page.
+
+- **Install:** download `VDE-Program.exe`, move it to a folder you own (Documents works), and double-click it. Right-click → **Send to → Desktop (create shortcut)** for a shortcut.
+- **"Windows protected your PC":** the program isn't code-signed, so SmartScreen warns the first time. Click **More info → Run anyway**.
+- **Saved data** (progress, downloaded material) lives in `%LOCALAPPDATA%\VDEProgram`, so it survives updates.
+- **Updates itself:** new course material arrives on its own. When `exe` in `web/version.json` is higher than the running version, the program downloads the new .exe and swaps it in; the next start runs it. To ship one, raise `<Version>` in `desktop/VDEProgram.csproj` and `EXE` in `tools/build.py` together.
+
 ## Automatic updates
 
 From app version 1.2, the program updates itself. Each time it opens while online it reads `web/version.json` from this repository:

@@ -1,4 +1,4 @@
-name: Build APK
+name: Build apps (Android + Windows)
 
 on:
   push:
@@ -8,7 +8,7 @@ permissions:
   contents: write   # lets the job publish the APK on the Releases page
 
 jobs:
-  build:
+  android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -38,12 +38,36 @@ jobs:
         with:
           name: VDE-Program-apk
           path: app/build/outputs/apk/debug/app-debug.apk
-      - name: Publish the APK on the Releases page
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build the Windows program
+        run: dotnet publish desktop/VDEProgram.csproj -c Release -o out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VDE-Program-exe
+          path: out/VDE-Program.exe
+
+  release:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Publish both on the Releases page
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk VDE-Program.apk
+          cp dist/VDE-Program-apk/app-debug.apk VDE-Program.apk
+          cp dist/VDE-Program-exe/VDE-Program.exe VDE-Program.exe
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest VDE-Program.apk \
+          gh release create latest VDE-Program.apk VDE-Program.exe \
             --title "VDE Program (latest build)" \
-            --notes "On your Android phone, tap VDE-Program.apk below to download it, then open the downloaded file to install."
+            --notes "Android phone: tap VDE-Program.apk, then open the downloaded file to install. Windows PC: download VDE-Program.exe, move it to a folder such as Documents, and double-click it. Both update themselves."
